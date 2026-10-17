@@ -1,0 +1,115 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: 'Rubik', system-ui, sans-serif; user-select: none; }
+#game { position: fixed; inset: 0; }
+#game canvas { display: block; width: 100%; height: 100%; transition: filter 1.2s; }
+#game.wasted canvas { filter: grayscale(1) contrast(1.15) brightness(0.8); }
+.hidden { display: none !important; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#crosshair span { position: absolute; background: #fff; box-shadow: 0 0 2px #000; transition: transform .06s; }
+#crosshair span:nth-child(1) { width: 2px; height: 8px; left: -1px; top: -16px; transform: translateY(calc(var(--spread, 0px) * -1)); }
+#crosshair span:nth-child(2) { width: 2px; height: 8px; left: -1px; top: 8px; transform: translateY(var(--spread, 0px)); }
+#crosshair span:nth-child(3) { width: 8px; height: 2px; left: -16px; top: -1px; transform: translateX(calc(var(--spread, 0px) * -1)); }
+#crosshair span:nth-child(4) { width: 8px; height: 2px; left: 8px; top: -1px; transform: translateX(var(--spread, 0px)); }
+#crosshair i { position: absolute; width: 4px; height: 4px; left: -2px; top: -2px; background: #fff; border-radius: 50%; box-shadow: 0 0 2px #000; }
+#crosshair.target span, #crosshair.target i { background: #ff3030; }
+#crosshair.hidden-ch { display: none; }
+
+#top-right { position: absolute; right: 28px; top: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#clock { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 34px; letter-spacing: 2px; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; }
+#weapon-box { display: flex; align-items: center; gap: 10px; }
+#weapon-icon { width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8db6d6, #3a6e96 70%, #1d3c55); border: 3px solid #0b1a26; display: flex; align-items: center; justify-content: center; font-size: 46px; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+#weapon-icon canvas { width: 80px; height: 80px; }
+#weapon-info { text-align: right; }
+#weapon-name { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: 1px; text-shadow: 2px 2px 0 #000; }
+#weapon-ammo { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 30px; text-shadow: 2px 2px 0 #000; }
+#bars { display: flex; flex-direction: column; gap: 4px; width: 210px; }
+.bar { height: 13px; background: rgba(0,0,0,.65); border: 2px solid #000; }
+.bar > div { height: 100%; width: 100%; transition: width .2s; }
+.bar.health > div { background: linear-gradient(#e0473f, #9e1d17); }
+.bar.armor > div { background: linear-gradient(#e6e6e6, #9a9a9a); }
+.bar.health.low > div { animation: blink .5s infinite; }
+#money { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 40px; color: #2fa84a; letter-spacing: 2px; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+#wanted { display: flex; gap: 2px; font-size: 34px; height: 40px; }
+#wanted span { color: rgba(0,0,0,.45); -webkit-text-stroke: 1.5px #000; }
+#wanted span.on { color: #f5c518; text-shadow: 0 0 6px rgba(255,200,0,.6); }
+#wanted.search span.on { animation: blink .6s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+#radar-wrap { position: absolute; left: 30px; bottom: 30px; width: 220px; height: 220px; border-radius: 50%; overflow: hidden; border: 5px solid rgba(0,0,0,.85); box-shadow: 0 4px 14px rgba(0,0,0,.7); background: #2b3a2c; }
+#radar { width: 100%; height: 100%; }
+
+#area-name, #vehicle-name { position: absolute; right: 40px; font-family: 'Bebas Neue', Impact, sans-serif; text-shadow: 3px 3px 0 #000; opacity: 0; transition: opacity .8s; letter-spacing: 2px; }
+#area-name { bottom: 40px; font-size: 54px; color: #f0f0f0; }
+#vehicle-name { bottom: 100px; font-size: 40px; color: #7fd1ff; }
+#radio-name { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); font-family: 'Bebas Neue', Impact, sans-serif; font-size: 34px; color: #ffb347; text-shadow: 2px 2px 0 #000; opacity: 0; transition: opacity .6s; letter-spacing: 2px; }
+.show { opacity: 1 !important; }
+
+#notice { position: absolute; left: 30px; top: 30px; max-width: 380px; background: rgba(0,0,0,.72); padding: 12px 16px; border-radius: 4px; font-size: 17px; line-height: 1.35; opacity: 0; transition: opacity .3s; }
+#hint { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); background: rgba(0,0,0,.6); padding: 8px 14px; border-radius: 4px; font-size: 16px; opacity: 0; transition: opacity .2s; }
+#hint b, #notice b { color: #7fd1ff; }
+#tank-reticle { position: absolute; left: 0; top: 0; width: 46px; height: 46px; border: 2px solid rgba(255,80,60,.9); border-radius: 50%; opacity: 0; box-shadow: 0 0 4px #000; }
+#tank-reticle i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; background: rgba(255,80,60,.9); border-radius: 50%; }
+#tank-reticle.ready { border-color: rgba(120,255,120,.95); }
+#tank-reticle.ready i { background: rgba(120,255,120,.95); }
+.bar.vehicle { height: 8px; display: none; }
+.bar.vehicle > div { background: linear-gradient(#7fd1ff, #2a7ab0); }
+#hitmarker { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transform: scale(1); }
+#hitmarker span { position: absolute; width: 3px; height: 10px; background: #fff; box-shadow: 0 0 3px #000; left: -1.5px; top: -5px; }
+#hitmarker span:nth-child(1) { transform: rotate(45deg) translateY(-12px); }
+#hitmarker span:nth-child(2) { transform: rotate(135deg) translateY(-12px); }
+#hitmarker span:nth-child(3) { transform: rotate(225deg) translateY(-12px); }
+#hitmarker span:nth-child(4) { transform: rotate(315deg) translateY(-12px); }
+#hitmarker.show { opacity: 1; animation: hm .18s ease-out; }
+#hitmarker.kill span { background: #ff2a2a; }
+#hitmarker.head { transform: scale(1.5); }
+@keyframes hm { from { transform: scale(1.6); } }
+#hitmarker.head.show { animation: hmh .2s ease-out; }
+@keyframes hmh { from { transform: scale(2.3); } to { transform: scale(1.5); } }
+#dmg-dirs { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.dmg-dir { position: absolute; left: -45px; top: -150px; width: 90px; height: 26px; transform-origin: 45px 150px; border-top: 6px solid rgba(255,30,30,.9); border-radius: 50% 50% 0 0 / 100% 100% 0 0; filter: drop-shadow(0 0 6px rgba(255,0,0,.8)); transition: opacity 1.2s ease-out; }
+#blood-screen { position: absolute; inset: 0; opacity: 0; transition: opacity 1.5s; background:
+  radial-gradient(circle at 8% 15%, rgba(120,0,0,.55) 0, rgba(120,0,0,0) 18%),
+  radial-gradient(circle at 92% 80%, rgba(120,0,0,.5) 0, rgba(120,0,0,0) 20%),
+  radial-gradient(circle at 85% 10%, rgba(120,0,0,.4) 0, rgba(120,0,0,0) 14%),
+  radial-gradient(circle at 12% 88%, rgba(120,0,0,.45) 0, rgba(120,0,0,0) 16%); }
+#speech { position: absolute; inset: 0; overflow: hidden; }
+.bubble { position: absolute; left: 0; top: 0; padding: 4px 9px; background: rgba(255,255,255,.92); color: #111; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; transform: translate(-50%, -100%); box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: opacity .3s; }
+.bubble::after { content: ''; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(255,255,255,.92); border-bottom: 0; }
+.bubble.cop { background: rgba(30,60,140,.95); color: #fff; }
+.bubble.cop::after { border-top-color: rgba(30,60,140,.95); }
+#shop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 340px; background: rgba(10,10,14,.92); border: 2px solid #f5a623; border-radius: 6px; padding: 14px 18px; pointer-events: none; }
+#shop h2 { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 34px; letter-spacing: 2px; color: #f5a623; margin-bottom: 6px; }
+#shop .row { display: flex; justify-content: space-between; gap: 20px; font-size: 15px; padding: 3px 0; color: #ddd; }
+#shop .row b { color: #fff; background: rgba(255,255,255,.14); padding: 0 6px; border-radius: 3px; margin-right: 6px; }
+#shop .row.poor { color: #777; }
+#shop .foot { margin-top: 8px; font-size: 13px; color: #999; }
+#damage-vignette { position: absolute; inset: 0; box-shadow: inset 0 0 160px 40px rgba(200,0,0,.75); opacity: 0; transition: opacity .15s; }
+
+#big-text { position: fixed; left: 0; right: 0; top: 42%; text-align: center; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 130px; letter-spacing: 6px; opacity: 0; transition: opacity 1s; pointer-events: none; text-shadow: 4px 4px 0 #000, -2px -2px 0 #000; }
+#big-text.wasted { color: #b11d1d; }
+#big-text.busted { color: #2f7de0; }
+
+/* ---------- cheat console ---------- */
+#cheat-console { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); background: rgba(0,0,0,.85); border: 2px solid #f5c518; padding: 10px 16px; display: flex; gap: 10px; align-items: center; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 30px; color: #f5c518; z-index: 20; }
+#cheat-input { background: transparent; border: none; outline: none; color: #fff; font-family: inherit; font-size: 30px; width: 300px; letter-spacing: 3px; text-transform: uppercase; }
+
+/* ---------- menu ---------- */
+#menu { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(20,10,40,.78), rgba(0,0,0,.94)); overflow-y: auto; padding: 16px; }
+#menu.ingame { background: rgba(0,0,0,.72); }
+.menu-inner { max-width: 920px; width: 100%; text-align: center; }
+#menu h1 { font-family: 'Bebas Neue', Impact, sans-serif; font-size: clamp(54px, 10vw, 110px); letter-spacing: 4px; line-height: .95; color: #fff; text-shadow: 5px 5px 0 #000; }
+#menu h1 em { font-style: normal; color: #f5a623; }
+.tagline { margin: 8px 0 22px; color: #c9c9d6; font-size: 18px; }
+#play-btn { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 34px; letter-spacing: 3px; padding: 12px 42px; background: #f5a623; color: #111; border: 3px solid #000; cursor: pointer; box-shadow: 5px 5px 0 #000; }
+#play-btn:hover { background: #ffc35a; }
+#play-btn:disabled { opacity: .4; cursor: wait; }
+#loading { margin-top: 10px; color: #aaa; font-size: 14px; min-height: 18px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 22px; text-align: left; background: rgba(0,0,0,.45); padding: 18px 24px; border-radius: 6px; }
+.columns h3 { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 24px; letter-spacing: 2px; color: #f5a623; margin: 6px 0 4px; }
+.columns ul { list-style: none; font-size: 14px; line-height: 1.7; color: #ddd; }
+.columns b { color: #fff; background: rgba(255,255,255,.12); padding: 0 5px; border-radius: 3px; font-weight: 600; }
+.cheats b { color: #f5c518; }
+@media (max-width: 720px) { .columns { grid-template-columns: 1fr; } }

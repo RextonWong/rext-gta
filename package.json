@@ -1,0 +1,19 @@
+{
+  "name": "grand-theft-rext",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:play": "vite build --outDir dist-play --emptyOutDir",
+    "play": "vite preview --outDir dist-play --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "vite": "^8.3.4"
+  }
+}

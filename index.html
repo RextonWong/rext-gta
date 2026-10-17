@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Theft Rext</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="game"></div>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div id="speech"></div>
+      <div id="crosshair"><span></span><span></span><span></span><span></span><i></i></div>
+      <div id="hitmarker"><span></span><span></span><span></span><span></span></div>
+      <div id="dmg-dirs"></div>
+      <div id="tank-reticle"><i></i></div>
+
+      <div id="top-right">
+        <div id="clock">12:00</div>
+        <div id="weapon-box">
+          <div id="weapon-icon"></div>
+          <div id="weapon-info">
+            <div id="weapon-name">Fist</div>
+            <div id="weapon-ammo"></div>
+          </div>
+        </div>
+        <div id="bars">
+          <div class="bar armor"><div id="armor-fill"></div></div>
+          <div class="bar health"><div id="health-fill"></div></div>
+          <div class="bar vehicle" id="veh-bar"><div id="veh-fill"></div></div>
+        </div>
+        <div id="money">$00000000</div>
+        <div id="wanted"></div>
+      </div>
+
+      <div id="radar-wrap"><canvas id="radar" width="220" height="220"></canvas></div>
+
+      <div id="area-name"></div>
+      <div id="vehicle-name"></div>
+      <div id="radio-name"></div>
+      <div id="notice"></div>
+      <div id="hint"></div>
+      <div id="damage-vignette"></div>
+      <div id="blood-screen"></div>
+      <div id="shop" class="hidden"></div>
+    </div>
+
+    <div id="big-text"></div>
+
+    <!-- Cheat console -->
+    <div id="cheat-console" class="hidden">
+      <span>CHEAT&gt;</span>
+      <input id="cheat-input" autocomplete="off" spellcheck="false" maxlength="24" />
+    </div>
+
+    <!-- Start / pause screen -->
+    <div id="menu">
+      <div class="menu-inner">
+        <h1>GRAND THEFT <em>REXT</em></h1>
+        <p class="tagline">Welcome to San Claudio. Try not to get arrested.</p>
+        <button id="play-btn">CLICK TO PLAY</button>
+        <div id="loading">Building the city…</div>
+        <div class="columns">
+          <div>
+            <h3>On foot</h3>
+            <ul>
+              <li><b>WASD</b> move · <b>Shift</b> sprint · <b>Space</b> jump</li>
+              <li><b>Mouse</b> look · <b>LMB</b> shoot/punch · <b>RMB</b> aim</li>
+              <li><b>1-8 / Wheel / Q E</b> switch weapon · <b>R</b> reload</li>
+              <li><b>F</b> enter / steal / exit vehicle · <b>E</b> buy food at carts</li>
+            </ul>
+            <h3>Driving</h3>
+            <ul>
+              <li><b>W S</b> gas / brake-reverse · <b>A D</b> steer</li>
+              <li><b>Space</b> handbrake · <b>H</b> horn · <b>N</b> radio</li>
+              <li><b>LMB</b> drive-by (pistol / SMG)</li>
+              <li><b>Tank:</b> turret follows mouse · <b>LMB</b> cannon · <b>RMB</b> machine gun</li>
+            </ul>
+            <h3>Other</h3>
+            <ul>
+              <li><b>Enter</b> or <b>`</b> cheat console (or just type a code while playing)</li>
+              <li><b>G</b> siren (police car) · <b>F9</b> mute · <b>Esc</b> pause</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Cheats</h3>
+            <ul class="cheats">
+              <li><b>HESOYAM</b> health, armor, $250k, repair</li>
+              <li><b>LXGIWYL</b> / <b>GUNS</b> all weapons</li>
+              <li><b>UZUMYMW</b> / <b>HEAVY</b> minigun &amp; rockets</li>
+              <li><b>FULLCLIP</b> infinite ammo</li>
+              <li><b>BAGUVIX</b> / <b>GODMODE</b> invincible</li>
+              <li><b>TURNUPTHEHEAT</b> +2 wanted stars</li>
+              <li><b>BRINGITON</b> 5 wanted stars</li>
+              <li><b>ASNAEB</b> / <b>LEAVEMEALONE</b> clear wanted</li>
+              <li><b>AEZAKMI</b> never wanted</li>
+              <li><b>CPKTNWT</b> / <b>BOOM</b> blow up nearby cars</li>
+              <li><b>AIWPRTON</b> / <b>TANK</b> tank · <b>VROOM</b> sports car · <b>COPCAR</b> · <b>BUS</b></li>
+              <li><b>RAINYDAY</b> · <b>STORMY</b> · <b>FOGGY</b> · <b>SUNNYDAY</b></li>
+              <li><b>BOOMSTICK</b> explosive bullets</li>
+              <li><b>SUPERPUNCH</b> fists of fury</li>
+              <li><b>SLOWMO</b> · <b>NIGHTTIME</b> · <b>DAYTIME</b></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
